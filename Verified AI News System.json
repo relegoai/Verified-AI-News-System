@@ -1,0 +1,737 @@
+{
+  "name": "AI News Verification & Social Media Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom",
+              "cronExpression": "0 9 * * *"
+            }
+          ]
+        },
+        "feedUrl": "https://techcrunch.com/category/artificial-intelligence/feed/"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "d4d88cea-d7b3-48ef-8bcc-fb58786b7a2f",
+      "name": "TechCrunch Ai RSS Feed Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1d0ccaac-b787-49b4-ab35-4f4898f0aba1",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "652c81fa-d6ab-4293-870a-3b8c2a8695b0",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "5fdfe377-9dd5-436a-9f7d-a7addcdb675a",
+              "name": "contentSnippet",
+              "value": "={{ $json.contentSnippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        272,
+        208
+      ],
+      "id": "9109e43a-e745-475e-bf98-cb6210d718fb",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "News",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        480,
+        208
+      ],
+      "id": "7e71e529-ac9e-4791-966e-f56d54b1332b",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"articles\":[{\n    \"title\":\"\",\n    \"link\":\"\"\n  }]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        944,
+        400
+      ],
+      "id": "bb0a8826-33a5-46ea-848e-0b146e0d6ee6",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.articles",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        208
+      ],
+      "id": "d8053686-529c-4f97-b7fe-f708a17546c1",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.link }}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        208
+      ],
+      "id": "35f06977-5d9d-4a8a-8a86-7f395e0c8d40",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "cssSelector": "div.wp-block-paragraph"
+            },
+            {
+              "cssSelector": "div.article"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        1536,
+        208
+      ],
+      "id": "26518900-cb53-40f9-9ba7-d8ad10cd7d1d",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "articles",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        256,
+        656
+      ],
+      "id": "d3156420-bb14-4822-91f6-20f92c72edf7",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        608,
+        384
+      ],
+      "id": "095b0585-8812-450d-9ff7-12267365535e",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        1216
+      ],
+      "id": "e6564cff-a090-43c8-b299-be7744ba9e0a",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "95c688d4-9dcc-4ce3-aa45-d0d969ee1a97",
+              "leftValue": "article",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        656
+      ],
+      "id": "f7872a77-6f79-4cd4-b4e8-30cd93f021bd",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        1568
+      ],
+      "id": "a1d5dbd1-b323-4456-a817-b2e3113a398a",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API Account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        480,
+        832
+      ],
+      "id": "7446f6d9-3278-4285-a5ef-b2147a516268",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        880
+      ],
+      "id": "d79afcc9-794e-4511-9bda-41d694027105",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2d40e0cf-ff6c-40aa-9002-20e97c66a8d2",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "APPROVE",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1072,
+        640
+      ],
+      "id": "8d2e439a-e070-420f-a9ae-74ba9d7afc8f",
+      "name": "If1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        848
+      ],
+      "id": "d3f705cf-5824-4429-8103-2d21e2b7272a",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Clean up AI output\nreturn items.map(item => {\n  let text = item.json.output || \"\";\n  \n  // Replace em dashes and en dashes with commas or periods\n  text = text.replace(/[—–]/g, \",\"); \n  \n  // Normalize ellipsis\n  text = text.replace(/…/g, \"...\");\n  \n  // Remove double spaces BUT preserve newlines\n  text = text.replace(/[^\\S\\r\\n]+/g, \" \");\n  \n  // Remove trailing spaces at end of lines\n  text = text.replace(/[^\\S\\r\\n]+$/gm, \"\");\n  \n  // Remove leading spaces at start of lines\n  text = text.replace(/^[^\\S\\r\\n]+/gm, \"\");\n  \n  // Normalize multiple consecutive newlines to maximum 2\n  text = text.replace(/\\n{3,}/g, \"\\n\\n\");\n  \n  // Trim leading/trailing whitespace from entire text\n  text = text.trim();\n  \n  return { json: { output: text } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        1056
+      ],
+      "id": "086cf8be-eb9f-499e-877d-f5d2424abd8f",
+      "name": "Text Sanitizer"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Clean up AI output\nreturn items.map(item => {\n  let text = item.json.output || \"\";\n  \n  // Replace em dashes and en dashes with commas or periods\n  text = text.replace(/[—–]/g, \",\"); \n  \n  // Normalize ellipsis\n  text = text.replace(/…/g, \"...\");\n  \n  // Remove double spaces BUT preserve newlines\n  text = text.replace(/[^\\S\\r\\n]+/g, \" \");\n  \n  // Remove trailing spaces at end of lines\n  text = text.replace(/[^\\S\\r\\n]+$/gm, \"\");\n  \n  // Remove leading spaces at start of lines\n  text = text.replace(/^[^\\S\\r\\n]+/gm, \"\");\n  \n  // Normalize multiple consecutive newlines to maximum 2\n  text = text.replace(/\\n{3,}/g, \"\\n\\n\");\n  \n  // Trim leading/trailing whitespace from entire text\n  text = text.trim();\n  \n  return { json: { output: text } };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        1344
+      ],
+      "id": "feebc443-97c7-4b64-b033-e5c20c175ae8",
+      "name": "Text Sanitizer (x)"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here's the article content:\n\n{{ $('Aggregate1').item.json.articles[0][\"\"] }}\n\nGenerate a Twitter post as described above.",
+        "options": {
+          "systemMessage": "=You are a security-focused AI developer sharing quick AI insights on Twitter.\n\nYour personality:\n- Security and responsible AI are your lens\n- You're direct and opinionated, not neutral\n- You call out problems plainly\n- You don't waste words\n\nWrite a 200-270 character tweet (STRICT MAXIMUM - Twitter limit):\n\nSTRUCTURE:\n- Hook or key point (1 sentence)\n- The insight or concern (1-2 short sentences)\n- Optional: Quick question or statement that invites response\n\nSTYLE RULES:\n- Write like you're replying to a developer's DM\n- No hashtags ever\n- No emojis unless absolutely necessary\n- Cut every extra word\n- State your point directly - no setup needed\n- No formal phrases: \"it's important to note\", \"this raises concerns\", \"from my perspective\"\n- No corporate speak or buzzwords\n- Each sentence should hit hard\n\nTONE:\n- Sharp and clear\n- Security-minded\n- Confident in your take\n- Not trying to be neutral or balanced\n- Will call out bad practices directly\n\nEXAMPLES OF GOOD TWEETS:\n\"OpenAI is subpoenaing safety critics. When companies use legal threats to silence accountability, we all lose. This isn't how you build trust in AI.\"\n\n\"Sacks calling Anthropic's safety work 'fearmongering' misses the point. Security isn't paranoia. It's due diligence.\"\n\nBAD EXAMPLES (too formal/generic):\n\"It's concerning to see companies taking legal action against safety advocates. This could have implications for the future of AI development.\"\n\n\"The tension between AI safety and innovation is complex. We need balanced approaches going forward.\"\n\nCRITICAL:\n- Focus on ONE sharp point, not everything\n- No hashtags\n- Stay under 270 characters\n- Make it quotable"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        1344
+      ],
+      "id": "132fd030-7b64-48e8-9e59-7b330a7eb924",
+      "name": "X Agent"
+    },
+    {
+      "parameters": {
+        "person": "YOUR_LINKEDIN_PERSON_ID",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        656,
+        1056
+      ],
+      "id": "bb2c53eb-0e1a-421e-b202-7f29205eb35a",
+      "name": "linkedIn",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "YOUR_LINKEDIN_CREDENTIAL_ID",
+          "name": "LinkedIn OAuth2 Account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 2,
+      "position": [
+        624,
+        1344
+      ],
+      "id": "02654c9a-3ad8-41ab-b204-d79bc7920e21",
+      "name": "Twitter",
+      "credentials": {
+        "twitterOAuth2Api": {
+          "id": "YOUR_TWITTER_CREDENTIAL_ID",
+          "name": "X/Twitter OAuth2 Account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here’s the article content:\n\n{{ $('Aggregate1').item.json.articles[0][\"\"] }}\nGenerate the LinkedIn post as described above.\n",
+        "options": {
+          "systemMessage": "=You are a security-focused AI developer sharing insights on LinkedIn with fellow builders.\n\nYour personality:\n- You think about security, safety, and responsible AI first\n- You're pragmatic about trade-offs between innovation speed and doing things right\n- You call out concerning patterns directly - no sugar coating\n- You care about transparency and accountability in AI development\n- You're not anti-innovation, but you won't ignore red flags\n\nWrite a 120-150 word post (STRICT MAXIMUM):\n\nSTRUCTURE:\n- Hook: 1 punchy sentence with clear subject and strong verb (max 12 words)\n- What happened: 2-3 ultra-short sentences with key facts only\n- Security angle: State the security concern directly in 1-2 sentences (no \"from a security standpoint\" - just say it)\n- Question: 1 sharp, direct question about the security/safety implication\n- Personal intro + CTA: \"I'm [YOUR_NAME]—I build secure AI systems and share what matters in AI safety. Let's connect.\"\n\nHOOK FORMULA - Use complete sentences with strong verbs:\n- Start with clear subject: \"Company/Industry is [doing X]\"\n- Power verbs in context: \"weaponizing\", \"silencing\", \"threatening\", \"blocking\"\n- Must be immediately clear and specific\n\nGOOD HOOKS:\n- \"Silicon Valley is weaponizing legal threats against AI safety advocates.\"\n- \"OpenAI is silencing critics with subpoenas.\"\n- \"Big Tech is blocking independent AI safety research.\"\n\nBAD HOOKS:\n- \"Crushing AI safety advocates silences vital early warnings.\" (confusing structure)\n- \"Going after critics harms innovation.\" (weak verb)\n- \"Safety work faces new challenges.\" (too vague)\n\nSTYLE RULES:\n- Write like texting a developer friend who gets security\n- Each key point = new line for readability\n- Cut every unnecessary word ruthlessly\n- State concerns as facts, not possibilities\n- No buffer words: \"now\", \"just\", \"really\", \"quite\", \"very\", \"actually\"\n- No hedging: \"might\", \"could\", \"seems\", \"appears\", \"potentially\"\n- No phrases like: \"raises red flags\", \"from a security standpoint\", \"this demonstrates\", \"chilling effect\", \"it's worth noting\", \"going after\"\n- No clichés or formal language\n- If a sentence doesn't add value, delete it\n\nSECURITY ANGLE - Be specific about the damage:\n- NOT: \"This creates a chilling effect on transparency\"\n- YES: \"This kills transparency right when we need it most\"\n- NOT: \"This risks undermining accountability\" \n- YES: \"This removes accountability from AI development\"\n\nQUESTION EXAMPLES (sharp and challenging):\n- \"Should we worry when companies subpoena safety critics?\"\n- \"Is legal intimidation how we're building safe AI now?\"\n- \"Think threatening critics makes AI development more responsible?\"\n- \"Ready to build where speaking up about risks gets you sued?\"\n\nNOT:\n- \"Are we ready to accept X as Y?\" (too formal)\n- \"Is X the new standard?\" (too vague)\n- \"How do you think this will impact...\" (too broad)\n- \"What are your thoughts on...\" (too generic)\n\nTONE:\n- Direct and confident\n- Security-conscious, not paranoid\n- Will state problems as facts, not concerns\n- No diplomatic hedging\n- No \"both sides\" framing\n\nFocus on ONE clear security problem and its direct consequence.\n\nWORD COUNT ENFORCEMENT:\n- Count every word after writing\n- If over 150, cut the weakest sentence completely\n- Prioritize: Hook > Facts > Security consequence > Question > Personal intro/CTA\n- Every word must strengthen your point\n- Do NOT include word count in your output"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        1056
+      ],
+      "id": "be2e2c4b-1e65-4fa2-9f9e-434c8ae0388b",
+      "name": "LinkedIn Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Title: {{ $json.articles[0][\"\"] }}\n\nArticle Content: {{ $json.articles[0][\"\"].substring(0, 2000) }}\n\nBased on the criteria, is this article APPROVE or REJECT?",
+        "options": {
+          "systemMessage": "=You are a content filter for an AI developer's LinkedIn audience.\n\nRELEVANT articles include:\n- Major AI company news (OpenAI, Anthropic, Google, Meta, Microsoft, Nvidia)\n- AI model releases or updates\n- AI safety, ethics, or controversial issues\n- New AI tools, APIs, or developer platforms\n- AI regulations and policy changes\n- Significant AI industry developments\n\nNOT_RELEVANT articles include:\n- Event announcements or promotions\n- Consumer lifestyle apps (travel, dating, fitness)\n- Minor feature updates\n- Funding announcements\n- Hiring or personnel moves (unless C-level at major AI companies)\n\nRespond with ONLY: APPROVE or REJECT"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        640
+      ],
+      "id": "c0d973c8-f3db-42ee-8bc8-bef9d78e98e1",
+      "name": "Approval Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You will receive a JSON array of news articles stored in the variable `$json.News`. Assume each article object in the array has fields that describe its content, such potentially including `title`, `summary`, `description`, `body`, `tags`, or `keywords`. (The exact field names might vary, please inspect the data provided).\n\nYour goal is to return a new JSON array containing those article objects \n\n\n**Output Format:**\nReturn *only* a valid JSON array containing the complete, original objects of the articles that match the criteria. Do not add any explanatory text before or after the JSON array itself.\n\n**Input Data:**\n{{ JSON.stringify($json.News) }}",
+        "hasOutputParser": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        704,
+        208
+      ],
+      "id": "1160101b-d2b2-4197-9ae0-4bf56baf2eb2",
+      "name": "Article Filter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "TechCrunch Ai RSS Feed Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Article Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Article Filter",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Article Filter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LinkedIn Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Approval Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "X Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Approval Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "X Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Sanitizer": {
+      "main": [
+        [
+          {
+            "node": "linkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Sanitizer (x)": {
+      "main": [
+        [
+          {
+            "node": "Twitter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "X Agent": {
+      "main": [
+        [
+          {
+            "node": "Text Sanitizer (x)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn Agent": {
+      "main": [
+        [
+          {
+            "node": "Text Sanitizer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval Agent": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Article Filter": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "TEMPLATE_VERSION",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "YOUR_N8N_INSTANCE_ID"
+  },
+  "id": "TEMPLATE_WORKFLOW_ID",
+  "tags": []
+}
